@@ -33,7 +33,7 @@ This cluster serves these decisions in DECISIONS.md: <ids>.
 - Cost / trade-off they admit:
 - Our area: <one of the areas in context.md>
 - Changes the draft? yes or no, and what
-- Source: <primary URL you opened> — "<quote of at most 15 words>"
+- Source: <primary URL you opened>, quote: "<at most 15 words>"
 
 End with your top 5 cards and why, then a "Not public" section: what you looked for and could
 not find in a public source.

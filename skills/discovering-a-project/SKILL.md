@@ -20,11 +20,11 @@ The lead (the human who owns the project) makes the decisions. You collect facts
 
 - **Coordinator** (you): writes the briefs, merges the results, talks to the lead. Run the lanes with the `coordinator` skill and write every brief with the `writing-lane-briefs` skill. The templates in [references/briefs.md](references/briefs.md) give the content of each brief.
 - **Lanes**: cheaper models doing the research, drawing and setup, each in a visible pane.
-- **Attacker**: a strong model, read-only, from a different model family to the author's where you can get one. It assumes every line is wrong until a source proves it right.
+- **Attacker**: a strong model, read-only. It assumes every line is wrong until a source proves it right.
 
 ## Order
 
-Steps 1 to 3 run in order. After step 2, steps 4 to 7 run as parallel lanes, and the v0 draft (step 8) may start beside them. The research cards then say what changes in it. Steps 11 and 12 start as soon as the stack is chosen; they don't wait for v1. Step 13 waits for v1.
+Steps 1 to 3 run in order. After step 2, steps 4 to 7 run as parallel lanes, and the v0 draft (step 8) may start beside them. The research cards then say what changes in it. Steps 11 and 12 start as soon as the stack is chosen; they don't wait for v1. Step 10 draws once after step 8 and again after step 9. Step 13 waits for v1.
 
 ## Steps
 
@@ -89,7 +89,7 @@ Each lane writes `research/lane-<n>.md` as **lesson cards**: what hurt, what the
 
 One strong model merges the cards into `research/CATALOGUE.md` with the [merge](references/briefs.md#merge) template. The attacker reviews the catalogue and returns keep, fix or drop for each card.
 
-Done when each lane has at least 12 cards or gives a reason in its "Not public" section, every card is marked verified, unverified or dropped, and each item in the catalogue's top 10 names the decision it forces. A lane that returns fewer than 12 cards reruns on a stronger model.
+Done when each lane has at least 12 cards or gives a reason in its "Not public" section, every card is marked verified, unverified or dropped, and each item in the catalogue's top 10 names the decision it forces. A lane with fewer than 12 cards and no reason in "Not public" reruns on a stronger model.
 
 ### 5. Competitors
 
@@ -195,8 +195,8 @@ Record the result in `PROOF.md`. A failed check sends you back to the step that 
 | 5 | `RESEARCH-comparables.md` |
 | 6 | `books/` |
 | 7 | `INTERVIEWS.md` |
-| 8 | `ARCH-DRAFT.md`, `REVIEW-draft.md`, `ARCH-ADDENDUM-<name>.md` |
-| 9 | `ARCH-v1.md`, `REVIEW-arch-v1.md` |
+| 8 | `ARCH-DRAFT.md`, `REVIEW-ARCH-DRAFT.md`, `ARCH-ADDENDUM-<name>.md` |
+| 9 | `ARCH-v1.md`, `REVIEW-ARCH-v1.md` |
 | 10 | `diagram/SPEC.md`, `diagram/`, `diagram/QUESTIONS.md`, `REVIEW-diagrams.md` |
 | 11 | `design-tokens.json`, `design-export/`, `design-export/flows.md` |
 | 12 | the repo's first PR |
