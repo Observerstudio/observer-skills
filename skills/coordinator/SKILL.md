@@ -83,6 +83,16 @@ state object that rides every edge. You follow it; you do not improvise a route.
   watch; merge only when it says CLEAN.
 - Branch protection may be OFF (GitHub Free private repos report `protected=false`; a red
   PR shows MERGEABLE). Then GitHub enforces nothing and this gate is the only gate.
+- **Batch gate (2026-11-26).** When several PRs are ready, merge them in order onto the fetched base in
+  ONE local trial branch, run the local checks once, and give a verdict per PR. A conflict drops only that
+  PR (its lane merges the base and comes back); a failure is attributed by files touched or by leaving one
+  PR out at a time, and the rest go on. Test scope: changed tests, tests beside changed source, and every
+  caller's suite of a changed shared function (`rg` it), plus typecheck and lint.
+- **Verify, don't rerun.** A full gate run already recorded on the exact head, over an unchanged base,
+  counts: check both SHAs against GitHub and record PASS. Rerun only when the record is missing, names
+  another head, or the base moved.
+- **Held heads.** Before a batch or a merge, check no candidate contains a held PR's head:
+  `git merge-base --is-ancestor <held> <candidate>` (a UI branch often carries its back-end PR).
 - A PR that conflicts with its base gets NO CI run at all — no suite, which looks like
   a stuck queue. Check `gh pr view N --json mergeable` before blaming the queue.
   The fix is rebase onto base as a NEW branch + new PR — never force-push.
@@ -129,6 +139,21 @@ commit's SHA, then pushes and opens the PR. A merge pins `--match-head-commit` t
 never to whatever the branch points at later.
 
 Idle is NOT finished. Do not treat a quiet pane as completion; wait for the sentinel.
+
+**The sentinel lives in a file, not on the screen (2026-11-26).** Every brief names a hand-over file,
+`<run-dir>/handover-<issue>.md` (absolute path; run dir e.g. `~/.claude/coordinator-runs/<repo>/`). The lane
+writes its report there and ends the file with the sentinel line at the start of a line; it also prints the
+line in the pane. Watch with ONE `scripts/watch-lanes.sh <run-dir> <timeout-s>` per run, `run_in_background`:
+first run prints BASELINE (start it again), then it exits on `CHANGED:` (a new final line), `STOPPED: <lane>`
+(a named lane that was working stopped with no final line: a question, a dialog, a usage limit, a crash;
+read its pane) or `TIMEOUT`. Re-arm after every exit. Screen grepping missed a finished lane for 11 min on
+2026-11-26 (wrapped text); a lane stopped on a usage limit looked like "still working" to a done-only loop.
+A hand-over is a claim: check the head, the diff against the brief's boundaries and the evidence before
+gating. Adapted from Heyvhuang/copybook-skills `coordinator` (lessons from a ~160-PR run).
+
+**Run record.** The track-state file (`docs/track-state-template.md`) carries an **approvals** table (the
+human's exact words, what each yes covers, which heads) and a **holds** table. A yes covers only what it
+names; record it before acting on it, and quote it when forwarding it.
 
 ## One integration slot
 
@@ -187,8 +212,8 @@ session's context; this file keeps only the mechanics.
 2026-10-04). Concretely:
 
 - Before acting on a new task, name its routing row and skill chain (table below) in your reply.
-- Every brief, subagent prompt, advisor ask and review brief opens with a `Skills to load`
-  line; a prompt without one is not ready to send.
+- Every brief, subagent prompt, advisor ask and review brief opens with a `Route:` line and a `Skills to load`
+  line; a prompt without one is not ready to send (the `brief-guard` hook refuses it).
 - Every handoff lists the routing row and skills next to each open item.
 - Advisor and review-pane rounds are *inputs into* the chain (they are the grilling round
   before `to-spec`), never a replacement for it.
@@ -237,18 +262,25 @@ Invoke these by name when the moment fits; do not re-implement what they do.
 Pick the row **before** starting a new piece of work. These are the defaults, not options. A rule that
 lives only in memory gets skipped under load (it did on 2026-09-27), so check this table at every new task.
 
-| Situation | Skill chain |
-|-----------|-------------|
-| A new idea, still fuzzy | `grill-with-docs` + `domain-modeling`. Settled terms go into the repo's `GLOSSARY.md`, and hard-to-reverse decisions go into `docs/adr/`. |
-| A design an advisor drafted | Review-pane round (devil's advocate, never accept round 1) → advisor round 2 → `to-spec` → `to-tickets` → briefs. Money/holdings rules found on the way go to the operator one at a time. |
-| A huge, foggy effort (several sessions) | `wayfinder` (chart a `wayfinder:map` issue with sub-issue tickets and native blocking; one ticket per session) → `to-spec` → `to-tickets`. Never loop a map straight into a brief. |
-| Clear, scoped work | `writing-lane-briefs` → the lane runs `implement` (see the override below). |
-| Knowledge from outside the repo | `research`: a background agent writes a cited markdown file into the repo (e.g. `docs/notes/`). |
-| A decision someone else holds (the client, management) | `to-questionnaire`: a document for them to fill in, aimed at the gap. |
-| A raw issue someone else raised (client, a teammate) | `triage`. Never triage our own already-specified tickets. |
-| Steps only a human can take (production repair runs, secrets, dashboards) | `wizard`: a step-by-step script the operator runs, with confirm gates. |
-| A hard bug | `diagnosing-bugs`: feedback loop first, then a DIAG brief or a fix brief carrying the root cause. |
-| Every gate | `code-review` (Standards + Spec) + `ponytail-review` + a cold read-only review at the exact SHA. |
+`routing.json` is the source of both tables below; the `brief-guard` and `gate-guard` hooks read it. Edit
+that file, then run `node scripts/render-routing.mjs` — a stale table fails the tests.
+
+<!-- routing:start -->
+| Row | When | Skills (bold = lane brief must name it) |
+|---|---|---|
+| `idea` | a new idea, still fuzzy | grill-with-docs, domain-modeling |
+| `plan` | a design an advisor drafted, or a plan must survive scrutiny | pstack-architect, grilling, pstack-figure-it-out, to-spec, to-tickets |
+| `build` | clear, scoped work handed to a lane | writing-lane-briefs, implement, **tdd**, **verification-before-completion**, **ponytail-review**, **pr**, pstack-sharpen, pstack-typescript-best-practices, pstack-unslop, codebase-design |
+| `rework` | a gate or review sent work back to the same lane | writing-lane-briefs, **receiving-code-review**, **implement**, **tdd**, **verification-before-completion**, **ponytail-review**, **pr** |
+| `diag` | root-causing a hard bug before any fix; the lane is forbidden to fix | **diagnosing-bugs**, **systematic-debugging**, **verification-before-completion** |
+| `screen` | a screen or component is the work | prototype, **frontend-design**, **ponytail-review**, **verification-before-completion** |
+| `gate` | every PR, no exceptions | pr-review, code-review, ponytail-review, merge-risk, pstack-blast-radius, pstack-technical-writing, pstack-unslop |
+| `bug` | a hard bug, a refusal or a tool failure before briefing a fix | diagnosing-bugs, systematic-debugging, pstack-principle-fix-root-causes |
+| `tickets` | turning a ruling or a spec into tracker items | to-spec, to-tickets |
+| `promotion` | promoting a rung or shipping a hotfix | promoting-a-release, verification-before-completion |
+| `research` | knowledge from outside the repo | research |
+| `human-steps` | steps only a human can take: production repair runs, secrets, dashboards | wizard |
+<!-- routing:end -->
 
 **`implement` in a lane (override):** lanes load `implement` for its red→green loop and its closing
 `code-review`, but the brief's standing rules override two of its lines: **no full test suite, no commit.** The lane ends with `LANE-DONE-<issue> — <branch> <base-sha> (uncommitted)`; the
@@ -278,6 +310,33 @@ to type it at that moment instead of invoking it — same as `handoff` and `gril
 operator-typed for the same reason. mattpocock/skills v1.3 adds three more operator-typed skills the
 coordinator suggests at the right moment: `retro`, `implement-spec`, `wait-what`. v1.3 also removed
 `resolving-merge-conflicts` and renamed `CONTEXT.md` to `GLOSSARY.md`.
+
+### pstack in the loop (operator rule 2026-11-24)
+
+pstack skills are `/pstack:<name>` for the coordinator and `~/.agents/skills/pstack-<name>` for lanes.
+Audit with every skill's verdict: `/Users/raven/Code/pstack-audit/REPORT.md`.
+
+<!-- pstack-routing:start -->
+| Row | pstack skills | Model |
+|---|---|---|
+| `plan` | `pstack-architect`, `pstack-figure-it-out` | Opus, Opus |
+| `build` | `pstack-sharpen`, `pstack-typescript-best-practices`, `pstack-unslop` | Sonnet, Sonnet, Haiku |
+| `gate` | `pstack-blast-radius`, `pstack-technical-writing`, `pstack-unslop` | Opus, Sonnet, Haiku |
+| `bug` | `pstack-principle-fix-root-causes` | Sonnet |
+<!-- pstack-routing:end -->
+
+Not used: `make-bot-ui` (needs Cursor Automations; the adapter says Claude Code has none).
+Checked 2026-11-24 against the files, not the descriptions:
+- `setup-pstack` works here. It writes `~/.claude/rules/pstack-models.md` (adapter `docs/harness/claude-code.md:38-47`), and `arena`/`swarm` read their models from that file. Their defaults are Opus workers, so set it to our policy first.
+- `swarm` spawns cloud subagents. The adapter maps that to `isolation: "worktree"` (:24). We run those workers as Hive lanes instead.
+- `recall`, `automate-me` and `maintain-verification-skill` name `~/.cursor` paths. The adapter maps them to `~/.claude/projects/<slug>/*.jsonl` and `.claude/skills` (:53-57). Pi lanes don't get the adapter, so pass them the Claude path in the brief.
+- `statechart` installs Java and TLC with `mise` on its first run and needs the network. Neither Java nor `mise` is on this Mac, so it waits for the operator to OK the install.
+
+Overrides of pstack (operator rulings 2026-11-24):
+- **Helper subagents** (`arena`, `interrogate`, `how`, `teach`, `no-comments`): coordinator only, read-only, each run visible in a herdr pane. Lanes never spawn them.
+- **"Never block on the human"** does not apply to money or holdings rules: those still wait for the operator. Arabic labels no longer block; ship them and the operator checks them at the end.
+- **Keep a build lane until its PR merges.** Never `hive lane forget` a build lane when its PR opens: the rework goes back to it with `hive lane rework`. Forget it only after the merge. Forget review lanes once their verdict is recorded.
+- **Commits** stay with the coordinator, after the gate. Never miss a lane's finish: keep `hive wait --inbox` running and read `hive lane ls` before every reply.
 
 ## Standing rules
 

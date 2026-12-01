@@ -1,0 +1,375 @@
+{
+  "routes": {
+    "idea": {
+      "when": "a new idea, still fuzzy",
+      "skills": [
+        {
+          "name": "grill-with-docs",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "domain-modeling",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        }
+      ]
+    },
+    "plan": {
+      "when": "a design an advisor drafted, or a plan must survive scrutiny",
+      "skills": [
+        {
+          "name": "pstack-architect",
+          "model": "Opus",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "grilling",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "pstack-figure-it-out",
+          "model": "Opus",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "to-spec",
+          "model": "Sonnet",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "to-tickets",
+          "model": "Sonnet",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        }
+      ]
+    },
+    "build": {
+      "when": "clear, scoped work handed to a lane",
+      "skills": [
+        {
+          "name": "writing-lane-briefs",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "implement",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "tdd",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "verification-before-completion",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "ponytail-review",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "pr",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "pstack-sharpen",
+          "model": "Sonnet",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "pstack-typescript-best-practices",
+          "model": "Sonnet",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "pstack-unslop",
+          "model": "Haiku",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "codebase-design",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        }
+      ]
+    },
+    "rework": {
+      "when": "a gate or review sent work back to the same lane",
+      "skills": [
+        {
+          "name": "writing-lane-briefs",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "receiving-code-review",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "implement",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "tdd",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "verification-before-completion",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "ponytail-review",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "pr",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        }
+      ]
+    },
+    "diag": {
+      "when": "root-causing a hard bug before any fix; the lane is forbidden to fix",
+      "skills": [
+        {
+          "name": "diagnosing-bugs",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "systematic-debugging",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "verification-before-completion",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        }
+      ]
+    },
+    "screen": {
+      "when": "a screen or component is the work",
+      "skills": [
+        {
+          "name": "prototype",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "frontend-design",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "ponytail-review",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        },
+        {
+          "name": "verification-before-completion",
+          "lane": true,
+          "evidence": {
+            "brief": "Skills to load"
+          }
+        }
+      ]
+    },
+    "gate": {
+      "when": "every PR, no exceptions",
+      "skills": [
+        {
+          "name": "pr-review",
+          "evidence": {
+            "gateComment": "## \u2705 Gate"
+          }
+        },
+        {
+          "name": "code-review",
+          "evidence": {
+            "gateComment": "## code-review"
+          }
+        },
+        {
+          "name": "ponytail-review",
+          "evidence": {
+            "gateComment": "## ponytail-review"
+          }
+        },
+        {
+          "name": "merge-risk",
+          "evidence": {
+            "gateComment": "Merge risk"
+          }
+        },
+        {
+          "name": "pstack-blast-radius",
+          "model": "Opus",
+          "evidence": {
+            "gateComment": "Blast radius"
+          }
+        },
+        {
+          "name": "pstack-technical-writing",
+          "model": "Sonnet",
+          "evidence": {
+            "handoff": "Gate comment"
+          }
+        },
+        {
+          "name": "pstack-unslop",
+          "model": "Haiku",
+          "evidence": {
+            "handoff": "Gate comment"
+          }
+        }
+      ]
+    },
+    "bug": {
+      "when": "a hard bug, a refusal or a tool failure before briefing a fix",
+      "skills": [
+        {
+          "name": "diagnosing-bugs",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "systematic-debugging",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "pstack-principle-fix-root-causes",
+          "model": "Sonnet",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        }
+      ]
+    },
+    "tickets": {
+      "when": "turning a ruling or a spec into tracker items",
+      "skills": [
+        {
+          "name": "to-spec",
+          "model": "Sonnet",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "to-tickets",
+          "model": "Sonnet",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        }
+      ]
+    },
+    "promotion": {
+      "when": "promoting a rung or shipping a hotfix",
+      "skills": [
+        {
+          "name": "promoting-a-release",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        },
+        {
+          "name": "verification-before-completion",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        }
+      ]
+    },
+    "research": {
+      "when": "knowledge from outside the repo",
+      "skills": [
+        {
+          "name": "research",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        }
+      ]
+    },
+    "human-steps": {
+      "when": "steps only a human can take: production repair runs, secrets, dashboards",
+      "skills": [
+        {
+          "name": "wizard",
+          "evidence": {
+            "handoff": "Routing row"
+          }
+        }
+      ]
+    }
+  }
+}
