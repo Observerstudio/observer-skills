@@ -162,3 +162,22 @@ test("a corrupt routing.json does not touch an unguarded command", () => {
   const r = runHook(corruptRoutingHook(), "ls");
   assert.equal(r.status, 0, r.stderr);
 });
+
+// R2 attacks: leading shell keywords and herdr global options must not hide a dispatch.
+for (const [name, wrap] of [
+  ["do", (p) => `do hc send p ${p}`],
+  ["for/do", (p) => `for n in 5 6; do hc send p ${p}; done`],
+  ["if/then", (p) => `if x; then hc send p ${p}; fi`],
+  ["sudo", (p) => `sudo hc send p ${p}`],
+  ["nohup", (p) => `nohup hc send p ${p}`],
+  ["time", (p) => `time hc send p ${p}`],
+  ["herdr --session before the subcommand", (p) => `herdr --session s agent prompt p "read ${p}"`],
+  ["herdr --machine before the subcommand", (p) => `herdr --machine m agent prompt p "read ${p}"`],
+  ["herdr --remote before the subcommand", (p) => `herdr --remote r agent prompt p "read ${p}"`],
+]) {
+  test(`${name} still reaches the brief guard`, () => {
+    const path = brief(valid({ route: "" }));
+    const r = run(wrap(path));
+    assert.equal(r.status, 2, r.stderr);
+  });
+}

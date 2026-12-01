@@ -11,6 +11,9 @@
 // ever hidden inside one. Unquoted `$(…)` still splits into a parsed command.
 // shortcut: `eval`, aliases, shell functions, `xargs`, `find -exec` and a `gh api --input` JSON body
 // are not resolved; upgrade when one of those is how a merge or dispatch is actually run.
+// shortcut: a BRIEF path piped from `cat` (`cat brief.md | xargs hc send p`) is not a named argument,
+// and `gh api graphql` mutations are not recognized as merges; upgrade when either is how a
+// dispatch or merge is actually run.
 import { basename } from "node:path";
 
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
@@ -23,7 +26,11 @@ const FLAGS_WITH_VALUE = new Set([
   "-f", "--field", "-F", "--raw-field",
   "-H", "--header", "-q", "--jq", "-t", "--template", "-L", "--limit",
   "-b", "--base", "--body", "--body-file", "--subject", "--author-email", "--match-head-commit",
+  "--session", "--machine", "--remote",
 ]);
+
+// Shell keywords and wrappers that introduce a command rather than being one.
+const KEYWORD_PREFIXES = new Set(["do", "then", "else", "elif", "!", "time", "sudo", "nohup"]);
 
 function tokenize(src) {
   const commands = [];
@@ -231,6 +238,16 @@ function normalize(words) {
 
   while (i < words.length) {
     const program = basename(words[i]);
+    if (KEYWORD_PREFIXES.has(program)) {
+      i++;
+      while (i < words.length && words[i].startsWith("-")) {
+        const takesValue =
+          (program === "sudo" && ["-u", "-g", "-p", "-C", "-h"].includes(words[i])) ||
+          (program === "time" && words[i] === "-o");
+        i += takesValue ? 2 : 1;
+      }
+      continue;
+    }
     if (program === "env") {
       i++;
       while (i < words.length) {

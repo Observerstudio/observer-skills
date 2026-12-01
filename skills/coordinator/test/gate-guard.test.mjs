@@ -180,3 +180,19 @@ test("a global -R before the subcommand still finds the gate comment", () => {
   const r = run(`gh -R Owner/repo pr merge 57 --match-head-commit ${HEAD.slice(0, 7)} --merge`, { pr: pr(gateBody()) });
   assert.equal(r.status, 0, r.stderr);
 });
+
+// R2 attacks: leading shell keywords and herdr global options must not hide the merge.
+for (const [name, command] of [
+  ["for/do", "for n in 5 6; do gh pr merge $n; done"],
+  ["while/do", "while true; do gh pr merge 5; done"],
+  ["if/then", "if x; then gh pr merge 5; fi"],
+  ["negation", "! gh pr merge 5"],
+  ["sudo", "sudo gh pr merge 5"],
+  ["nohup", "nohup gh pr merge 5"],
+  ["time", "time gh pr merge 5"],
+]) {
+  test(`${name} still reaches the gate guard`, () => {
+    const r = run(command);
+    assert.equal(r.status, 2, r.stderr);
+  });
+}
