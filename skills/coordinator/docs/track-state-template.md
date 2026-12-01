@@ -17,6 +17,14 @@ this file, not a separate essay. Keep it under two screens; move history to date
 ## decision
 <the human's call, dated, one line each; "reversible only by a new decision">
 
+## approvals (the human's exact words; one row per yes; a yes covers only what it names)
+| when | exact words | action it covers | target / heads | limits | source (chat time) |
+|---|---|---|---|---|---|
+
+## holds (waiting on a yes, never-batch, unresolved inputs)
+| item | held heads | why | releases when |
+|---|---|---|---|
+
 ## plan
 - [ ] <fix 1>  → issue #…   pile: fix | refactor
 - [ ] <fix 2>  → issue #…

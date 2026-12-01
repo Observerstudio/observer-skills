@@ -23,10 +23,11 @@ writes it from scratch.
 1. `mem-search` the topic; `git log --grep=<issue>` and open PRs — done / in-flight / decided all look like "todo".
 2. Read the sibling code you will name: the writer, its callers, its nearest test. A type says the shape, never the value.
 3. Record `git rev-parse --short origin/<base>`; the brief stamps it.
-4. Decide every reserved question yourself or with the operator. A brief with an open question is a LANE-BLOCKED waiting to happen. Two questions are ALWAYS the operator's, never yours: **any Arabic label with no precedent in `messages/ar.json`** (the app never coins a term — client-text rule 2026-09-17) and **any rule that changes money or holdings**. Ask before writing the brief; do not "flag it" inside the brief.
+4. Decide every reserved question yourself or with the operator. A brief with an open question is a LANE-BLOCKED waiting to happen. **Any rule that changes money or holdings** is ALWAYS the operator's: ask before writing the brief, never "flag it" inside it. A new Arabic label no longer blocks (operator 2026-11-24): reuse `messages/ar.json` wording where it exists, otherwise pick one, list it in the PR body under "New Arabic labels", and the operator checks them at the end. Every brief also names its pstack skills (`~/.agents/skills/pstack-<name>`) per the coordinator's "pstack in the loop" table.
 5. **Architecture pass, written down** (Ahmed 2026-09-17: never jump from decision to execution). Using `codebase-design` vocabulary: which module owns the fact; where the seam goes; what is reused vs new; the one derivation for every money/holdings fact; how the next visible case fits without a new branch. Draw the flow as a mermaid graph when more than two modules talk (`show-me`). This section goes into the brief verbatim; a brief without it is not ready.
 6. Write the `.feature` first (`LANE-ACCEPT-<issue>.feature`): one Scenario per acceptance criterion, domain words only. General check 1 (spec match) of `pr-review` is scored against it.
-7. Read the repo's `docs/agents/review-standards.md` and cite it in the brief, so the lane reads it before it writes code.
+7. Every executor brief (build, fix, rework, DIAG, experiment) carries the line **"Another agent will review your work"** near the top, with "evidence for every claim; say not checked" (operator rule 2026-11-26). Constant, never optional.
+8. Read the repo's `docs/agents/review-standards.md` and cite it in the brief, so the lane reads it before it writes code.
 
 ## Writing (fill `brief-template.md` — every section, even when short)
 

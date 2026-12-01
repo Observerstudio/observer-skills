@@ -1,0 +1,9 @@
+{
+  "name": "observer-skills",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"skills/coordinator/test/*.test.mjs\"",
+    "lint": "node scripts/check-skills.mjs && node scripts/check-nda.mjs"
+  }
+}

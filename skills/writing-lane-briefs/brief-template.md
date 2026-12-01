@@ -2,6 +2,10 @@
 
 Issue: <link> · Base: `origin/<base>` = `<sha>` (stamped <YYYY-MM-DD>) · Precedes/depends: <PRs or "none">
 
+Route: <row from skills/coordinator/routing.json: idea, plan, build, rework, diag, screen, gate, bug, tickets, promotion, research, human-steps>
+
+**Another agent will review your work.** Every claim in your report needs its evidence (command output, file:line, test run). Write "not checked" for anything you did not check.
+
 ## What changes for the team
 <3–6 sentences a non-engineer reads: what the operator sees differently, what stays the same,
 what could go wrong. Becomes the PR body's first section, under this same heading.>
@@ -81,6 +85,7 @@ Ponytail on. Run `/ponytail-review` on your own diff before reporting; fix what 
 - Before the final line, run `<lane check command>` and paste its output. A repo with no lane check: replace that with `<lint command> <touched files>` and `<typecheck command>`, and drop the typecheck only when the repo marks it slow (the coordinator then runs it at the gate).
 - Print `LANE-NEEDS-INTEGRATION-SLOT` when the integration cases are written (a progress marker, not the end); then exactly one final line:
   `LANE-DONE-<issue> — <branch> <base-sha> (uncommitted) <summary>` or `LANE-BLOCKED-<issue> — <what + options>`.
+- Write your report to `<run-dir>/handover-<issue>.md` (absolute path) and end that file with the same final line, at the start of a line. The coordinator watches the file, not your screen.
 - Write the PR body with the `pr` skill to `<abs path>/.worktrees/PR-BODY-<issue>.md`: plain part first, then code, Gate with pasted RED/GREEN, Does NOT change, Ponytail review; `Part of #<issue>`, never `Closes`. The coordinator opens the PR with `--body-file`.
 - Report carries: RED + GREEN output, the scenario → test table, the ponytail-review findings, and the path of `PR-BODY-<issue>.md`.
 

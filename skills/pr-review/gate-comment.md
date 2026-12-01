@@ -4,8 +4,12 @@ Every gate posts one comment in this shape, MERGE or CHANGES. Keep the labels as
 
 The heading is one of: `## ✅ Gate: MERGE · <sha>`, `## ✅ Gate: MERGE · CI pending · <sha>` (any gating check still pending), `## ❌ Gate: CHANGES · <sha>`.
 
+The `Route: gate` line and the `## code-review`, `## ponytail-review`, `Merge risk` and `Blast radius` entries are required by `skills/coordinator/hooks/gate-guard.mjs`: a merge is refused unless one comment carries all of them for the merged head SHA.
+
 ````markdown
 ## ✅ Gate: MERGE · `<sha>`
+
+Route: gate
 
 | Review | Reworks | Reviewer | Second reader |
 |---|---|---|---|
@@ -16,6 +20,16 @@ The heading is one of: `## ✅ Gate: MERGE · <sha>`, `## ✅ Gate: MERGE · CI 
 
 ### Nits
 <taste, never blocking; "None.">
+
+## code-review
+<Standards axis: each rule the diff touches, ✅ or ❌; Spec axis: the brief/spec and whether the diff matches it>
+
+## ponytail-review
+<the over-engineering findings: abstraction with one caller, guard for a caller that does not exist, stdlib already provides it; "None.">
+
+Merge risk: <low | medium | high> — <rollback cost, error detection, unverified UI; the cheapest step that lowers it>
+
+Blast radius: <what breaks outside the diff, proved by a run; "none, `rg` shows no other caller">
 
 ### Checks
 - **Unit:** <what ran, the tail>
