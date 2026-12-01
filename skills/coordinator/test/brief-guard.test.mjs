@@ -181,3 +181,36 @@ for (const [name, wrap] of [
     assert.equal(r.status, 2, r.stderr);
   });
 }
+
+// R3 attacks: a dispatch in an if/while/until condition, and the other reserved-word positions.
+for (const [name, wrap] of [
+  ["if condition", (p) => `if hc send p ${p}; then echo; fi`],
+  ["while condition", (p) => `while hc send p ${p}; do :; done`],
+  ["until condition", (p) => `until hc send p ${p}; do :; done`],
+  ["if negation condition", (p) => `if ! hc send p ${p}; then echo; fi`],
+  ["coproc", (p) => `coproc hc send p ${p}`],
+  ["case arm", (p) => `case x in y) hc send p ${p};; esac`],
+  ["select body", (p) => `select x in a b; do hc send p ${p}; done`],
+  ["function body", (p) => `function f { hc send p ${p}; }`],
+  ["[[ … ]] && dispatch", (p) => `[[ -n x ]] && hc send p ${p}`],
+]) {
+  test(`${name} still reaches the brief guard`, () => {
+    const path = brief(valid({ route: "" }));
+    const r = run(wrap(path));
+    assert.equal(r.status, 2, r.stderr);
+  });
+}
+
+test("quoted conditional dispatch forms are not dispatches", () => {
+  const path = brief(valid({ route: "" }));
+  for (const command of [
+    `echo "if hc send p ${path}; then echo; fi"`,
+    `echo "while hc send p ${path}; do :; done"`,
+    `echo "until hc send p ${path}; do :; done"`,
+    `echo "if ! hc send p ${path}; then echo; fi"`,
+    `echo "coproc hc send p ${path}"`,
+  ]) {
+    const r = run(command);
+    assert.equal(r.status, 0, `${command}: ${r.stderr}`);
+  }
+});

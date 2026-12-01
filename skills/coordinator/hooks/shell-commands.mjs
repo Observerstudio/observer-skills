@@ -29,8 +29,13 @@ const FLAGS_WITH_VALUE = new Set([
   "--session", "--machine", "--remote",
 ]);
 
-// Shell keywords and wrappers that introduce a command rather than being one.
-const KEYWORD_PREFIXES = new Set(["do", "then", "else", "elif", "!", "time", "sudo", "nohup"]);
+// Shell reserved words and wrappers that introduce a command rather than being one. Stripped in a
+// loop, so `if ! gh …` and `while sudo gh …` reach the program.
+// The other reserved-word positions are already safe: `case … in pat) cmd` (the `)` is a separator),
+// `select x in a b; do cmd` (`do` is below), `function f { cmd; }` and `{ cmd; }` (braces are
+// separators), `[[ … ]] && cmd` (`&&` is a separator). `fi`, `done`, `esac` and `in` never introduce a
+// command.
+const KEYWORD_PREFIXES = new Set(["if", "while", "until", "coproc", "do", "then", "else", "elif", "!", "time", "sudo", "nohup"]);
 
 function tokenize(src) {
   const commands = [];

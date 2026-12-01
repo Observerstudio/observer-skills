@@ -196,3 +196,35 @@ for (const [name, command] of [
     assert.equal(r.status, 2, r.stderr);
   });
 }
+
+// R3 attacks: a command in an if/while/until condition, and the other reserved-word positions.
+for (const [name, command] of [
+  ["if condition", "if gh pr merge 5; then echo; fi"],
+  ["while condition", "while gh pr merge 5; do :; done"],
+  ["until condition", "until gh pr merge 5; do :; done"],
+  ["if negation condition", "if ! gh pr merge 5; then echo; fi"],
+  ["coproc", "coproc gh pr merge 5"],
+  ["case arm", "case x in y) gh pr merge 5;; esac"],
+  ["select body", "select x in a b; do gh pr merge 5; done"],
+  ["function body", "function f { gh pr merge 5; }"],
+  ["[[ … ]] && merge", "[[ -n x ]] && gh pr merge 5"],
+  ["brace group", "{ gh pr merge 5; }"],
+]) {
+  test(`${name} still reaches the gate guard`, () => {
+    const r = run(command);
+    assert.equal(r.status, 2, r.stderr);
+  });
+}
+
+test("quoted conditional forms are not merges", () => {
+  for (const command of [
+    'echo "if gh pr merge 5; then echo; fi"',
+    'echo "while gh pr merge 5; do :; done"',
+    'echo "until gh pr merge 5; do :; done"',
+    'echo "if ! gh pr merge 5; then echo; fi"',
+    'echo "coproc gh pr merge 5"',
+  ]) {
+    const r = run(command);
+    assert.equal(r.status, 0, `${command}: ${r.stderr}`);
+  }
+});
