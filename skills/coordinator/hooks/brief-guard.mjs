@@ -6,43 +6,56 @@ import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { shellCommands, commandPath } from "./shell-commands.mjs";
 
-const ROUTING = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "routing.json"), "utf8")).routes;
+const ROUTING_PATH = join(dirname(fileURLToPath(import.meta.url)), "..", "routing.json");
 const REVIEW_LINE = "Another agent will review your work";
 const BRIEF_PATH = /[^\s"'`;|&]*(?:BRIEF|REWORK|DIAG)-[^\s"'`;|&]*\.md/g;
+
+function loadRouting() {
+  try {
+    return JSON.parse(readFileSync(ROUTING_PATH, "utf8")).routes;
+  } catch (error) {
+    process.stderr.write(
+      `BRIEF GUARD blocked this dispatch:\nrouting.json unreadable: ${error.message}; fix it or set OBSERVER_SKILL_GUARD=off\n`,
+    );
+    process.exit(2);
+  }
+}
 
 let input = {};
 try {
   input = JSON.parse(readFileSync(0, "utf8"));
 } catch {
-  process.exit(0); // not a hook payload: never break a session over parsing
+  process.exit(0); // bad payload: fail open, a hook crash must not stop every Bash call
 }
 
 const cmd = input.tool_input?.command ?? "";
 
-// A pipeline segment's first word decides the program. `grep "hc send" x` is not a dispatch.
-function segments(command) {
-  return command
-    .split(/\|\||&&|[;|\n]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-const dispatches = segments(cmd).filter((segment) => {
-  const words = segment.split(/\s+/);
-  if (words[0] === "hc") return words[1] === "send";
-  if (words[0] === "herdr") return words[1] === "agent" && words[2] === "prompt";
+// Only a simple command whose program (basename, after env/VAR=/bash -c unwrapping) is hc/herdr.
+const dispatches = shellCommands(cmd).filter((words) => {
+  const path = commandPath(words);
+  if (words[0] === "hc") return path[0] === "send";
+  if (words[0] === "herdr") return path[0] === "agent" && path[1] === "prompt";
   return false;
 });
 
-if (!dispatches.length) process.exit(0);
+if (!dispatches.length) process.exit(0); // no guarded command: routing.json is never read
 
 if (process.env.OBSERVER_SKILL_GUARD === "off") {
   process.stderr.write("brief-guard: OBSERVER_SKILL_GUARD=off, allowing dispatch unchecked\n");
   process.exit(0);
 }
 
-const paths = [...new Set(dispatches.flatMap((s) => s.match(BRIEF_PATH) ?? []).map((p) => p.replace(/^~/, homedir())))];
+const ROUTING = loadRouting();
+
+const paths = [
+  ...new Set(
+    dispatches
+      .flatMap((words) => words.join(" ").match(BRIEF_PATH) ?? [])
+      .map((path) => path.replace(/^~/, homedir())),
+  ),
+];
 if (!paths.length) process.exit(0); // a prompt that names no brief file is not a brief dispatch
 
 const problems = [];
@@ -58,10 +71,7 @@ for (const path of paths) {
     problems.push(`${rel}: Route "${route}" is not a row in routing.json (${Object.keys(ROUTING).join(", ")})`);
   } else {
     const skillsAt = text.search(/^.*Skills to load.*$/im);
-    const skillsBlock =
-      skillsAt === -1
-        ? ""
-        : text.slice(skillsAt).split(/\n\s*\n/)[0];
+    const skillsBlock = skillsAt === -1 ? "" : text.slice(skillsAt).split(/\n\s*\n/)[0];
     const missing = ROUTING[route].skills
       .filter((s) => s.lane)
       .map((s) => s.name)
@@ -77,7 +87,9 @@ for (const path of paths) {
 }
 
 if (problems.length) {
-  process.stderr.write(`BRIEF GUARD blocked this dispatch:\n- ${problems.join("\n- ")}\nFix the brief (or, in an emergency, OBSERVER_SKILL_GUARD=off).\n`);
+  process.stderr.write(
+    `BRIEF GUARD blocked this dispatch:\n- ${problems.join("\n- ")}\nFix the brief (or, in an emergency, OBSERVER_SKILL_GUARD=off).\n`,
+  );
   process.exit(2);
 }
 process.exit(0);

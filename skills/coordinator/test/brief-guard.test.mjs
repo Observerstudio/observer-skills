@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,11 +10,23 @@ const here = dirname(fileURLToPath(import.meta.url));
 const hook = join(here, "..", "hooks", "brief-guard.mjs");
 
 function run(command, env = {}) {
-  return spawnSync(process.execPath, [hook], {
+  return runHook(hook, command, env);
+}
+
+function runHook(hookPath, command, env = {}) {
+  return spawnSync(process.execPath, [hookPath], {
     input: JSON.stringify({ tool_input: { command }, cwd: process.cwd() }),
     encoding: "utf8",
     env: { ...process.env, ...env },
   });
+}
+
+// A copy of the hook beside an unreadable routing.json, so the fail-closed path is testable.
+function corruptRoutingHook() {
+  const dir = mkdtempSync(join(tmpdir(), "brief-guard-corrupt-"));
+  cpSync(join(here, "..", "hooks"), join(dir, "hooks"), { recursive: true });
+  writeFileSync(join(dir, "routing.json"), "{ this is not json");
+  return join(dir, "hooks", "brief-guard.mjs");
 }
 
 function brief(body) {
@@ -108,4 +120,45 @@ test("OBSERVER_SKILL_GUARD=off allows it and says so", () => {
   const r = run(`hc send lane "read ${path}"`, { OBSERVER_SKILL_GUARD: "off" });
   assert.equal(r.status, 0);
   assert.match(r.stderr, /OFF|off/);
+});
+
+// R1 attacks: text inside quotes/heredocs is not a dispatch; wrappers must not skip the guard.
+test("a quoted hc send is not a dispatch", () => {
+  const r = run('echo "done; hc send p /tmp/BRIEF-9.md"');
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("a heredoc containing hc send is not a dispatch", () => {
+  const path = brief(valid({ route: "" }));
+  const r = run(`cat <<EOF\nhc send p ${path}\nEOF`);
+  assert.equal(r.status, 0, r.stderr);
+});
+
+for (const [name, wrap] of [
+  ["a VAR= prefix", (p) => `FOO=1 hc send p ${p}`],
+  ["an absolute hc path", (p) => `/opt/homebrew/bin/hc send p ${p}`],
+  ["env", (p) => `env hc send p ${p}`],
+  ["parentheses", (p) => `(hc send p ${p})`],
+  ["braces", (p) => `{ hc send p ${p}; }`],
+  ["bash -c", (p) => `bash -c "hc send p ${p}"`],
+  ["herdr behind a VAR= prefix", (p) => `FOO=1 herdr agent prompt p ${p}`],
+  ["herdr behind bash -c", (p) => `bash -c "herdr agent prompt p ${p}"`],
+]) {
+  test(`${name} still reaches the brief guard`, () => {
+    const path = brief(valid({ route: "" }));
+    const r = run(wrap(path));
+    assert.equal(r.status, 2, r.stderr);
+  });
+}
+
+test("a corrupt routing.json blocks a guarded dispatch with the fix message", () => {
+  const path = brief(valid());
+  const r = runHook(corruptRoutingHook(), `hc send p ${path}`);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /routing\.json unreadable:.*OBSERVER_SKILL_GUARD=off/);
+});
+
+test("a corrupt routing.json does not touch an unguarded command", () => {
+  const r = runHook(corruptRoutingHook(), "ls");
+  assert.equal(r.status, 0, r.stderr);
 });

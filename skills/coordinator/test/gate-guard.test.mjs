@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,14 +16,26 @@ writeFileSync(fakeGh, '#!/bin/sh\ncat "$FAKE_PR_JSON"\n');
 chmodSync(fakeGh, 0o755);
 
 function run(command, { pr, env = {} } = {}) {
+  return runHook(hook, command, { pr, env });
+}
+
+function runHook(hookPath, command, { pr, env = {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "gate-guard-pr-"));
   const json = join(dir, "pr.json");
   writeFileSync(json, JSON.stringify(pr ?? {}));
-  return spawnSync(process.execPath, [hook], {
+  return spawnSync(process.execPath, [hookPath], {
     input: JSON.stringify({ tool_input: { command }, cwd: process.cwd() }),
     encoding: "utf8",
     env: { ...process.env, FAKE_PR_JSON: json, PATH: `${fakeBin}:${process.env.PATH}`, ...env },
   });
+}
+
+// A copy of the hook beside an unreadable routing.json, so the fail-closed path is testable.
+function corruptRoutingHook() {
+  const dir = mkdtempSync(join(tmpdir(), "gate-guard-corrupt-"));
+  cpSync(join(here, "..", "hooks"), join(dir, "hooks"), { recursive: true });
+  writeFileSync(join(dir, "routing.json"), "{ this is not json");
+  return join(dir, "hooks", "gate-guard.mjs");
 }
 
 const gateBody = (head = "5389fd9", extra = {}) =>
@@ -114,4 +126,57 @@ test("OBSERVER_SKILL_GUARD=off allows it and says so", () => {
   const r = run("gh pr merge 57 --merge", { pr: pr(gateBody()), env: { OBSERVER_SKILL_GUARD: "off" } });
   assert.equal(r.status, 0);
   assert.match(r.stderr, /off/);
+});
+
+// R1 attacks: text inside quotes/heredocs is not a command; wrappers and gh flags must not skip the guard.
+test("a quoted gh pr merge is not a merge", () => {
+  const r = run('echo "done; gh pr merge 5"');
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("a heredoc containing gh pr merge is not a merge", () => {
+  const r = run("cat <<EOF\ngh pr merge 5\nEOF");
+  assert.equal(r.status, 0, r.stderr);
+});
+
+for (const [name, command] of [
+  ["gh -R before the subcommand", "gh -R o/r pr merge 5"],
+  ["a VAR= prefix", "FOO=1 gh pr merge 5"],
+  ["an absolute gh path", "/opt/homebrew/bin/gh pr merge 5"],
+  ["env", "env gh pr merge 5"],
+  ["parentheses", "(gh pr merge 5)"],
+  ["braces", "{ gh pr merge 5; }"],
+  ["bash -c", 'bash -c "gh pr merge 5"'],
+  ["gh api", "gh api -X PUT repos/o/r/pulls/5/merge"],
+]) {
+  test(`${name} still reaches the guard`, () => {
+    const r = run(command);
+    assert.equal(r.status, 2, r.stderr);
+  });
+}
+
+test("a corrupt routing.json blocks a guarded merge with the fix message", () => {
+  const r = runHook(corruptRoutingHook(), "gh pr merge 5 --merge");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /routing\.json unreadable:.*OBSERVER_SKILL_GUARD=off/);
+});
+
+test("a corrupt routing.json does not touch an unguarded command", () => {
+  const r = runHook(corruptRoutingHook(), "ls");
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("garbage stdin still fails open", () => {
+  const r = spawnSync(process.execPath, [hook], { input: "not json", encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("the PR ref is read after --match-head-commit, not as its value", () => {
+  const r = run(`gh pr merge --match-head-commit ${HEAD.slice(0, 7)} 57 --merge`, { pr: pr(gateBody()) });
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("a global -R before the subcommand still finds the gate comment", () => {
+  const r = run(`gh -R Owner/repo pr merge 57 --match-head-commit ${HEAD.slice(0, 7)} --merge`, { pr: pr(gateBody()) });
+  assert.equal(r.status, 0, r.stderr);
 });
