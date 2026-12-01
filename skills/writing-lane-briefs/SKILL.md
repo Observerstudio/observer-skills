@@ -77,6 +77,10 @@ never `useEffect`. Any new
 registry AND legacy-wallet-writer inventory. Client value imports from `server/services` that
 reach Prisma break `next build` only — pure helpers stay Prisma-free.
 
+A brief for a planner or reviewer (a persona, a DIAG, a triage pass) never asserts that its input items are real,
+needed or done ("what is left is real work"): the lane judges that. Saying it for them turned a 131-ticket dating
+pass into dating without one "is this needed?" (1 Dec 2026).
+
 ## After writing — the stranger test
 
 Read the brief as the lane: no session, no memory, only this file and the repo. Every path
