@@ -3,8 +3,8 @@
   "groupings": [
     {
       "title": "Start a project",
-      "description": "Choose a new project's stack from Observer's approved menu by interviewing the lead, and record it as the repo's first ADR.",
-      "skills": ["choosing-a-stack"]
+      "description": "Run discovery before the first line of code (context, decisions, research lanes, an attacked architecture, diagrams, rules and a phased build plan), and choose the stack from Observer's approved menu as the repo's first ADR.",
+      "skills": ["discovering-a-project", "choosing-a-stack"]
     },
     {
       "title": "Coordination",

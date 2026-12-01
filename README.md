@@ -84,6 +84,7 @@ Turn it off with `/plugin disable are-you-sure@observer` (or uninstall it). It n
 
 | Skill | Use it when |
 |---|---|
+| [**discovering-a-project**](skills/discovering-a-project/SKILL.md) | Day one of a new product, before any code. Context, decision list, research lanes with sourced cards, an architecture attacked before it is trusted, diagrams, repo rules as checks, and a phased build plan the lead approves. |
 | [**choosing-a-stack**](skills/choosing-a-stack/SKILL.md) | A new project's stack is not yet chosen. Interview the lead in rounds, recommend only from the approved menu, write `docs/adr/0001-stack.md`. |
 
 ### Coordinate a work track
