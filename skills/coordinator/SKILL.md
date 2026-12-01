@@ -254,7 +254,7 @@ Invoke these by name when the moment fits; do not re-implement what they do.
 | A refactor track over duplicated features | `claude-mem:pathfinder` then `ponytail:ponytail-debt` | Map the duplication, then price the debt, before any brief. |
 | The operator asks for an audit or a roadmap | `improve` (`quick`/`deep`/`next`) | Findings with evidence, plans for a stranger; not for briefing panes. |
 | A design question a sketch can settle | `mattpocock-skills:prototype` | Throwaway, labelled as such; the answer is the deliverable. |
-| Any new task or dispatch | `observer:task` + the repo's Jira project | Every task gets an Observer task **and** a Jira issue at creation; both move on dispatch and on merge (operator rules 2026-09-13, 2026-09-27). |
+| Any new task or dispatch | `observer:task` + the repo's Jira project | Committed now/next work gets an Observer task **and** a Jira issue at creation; both move on dispatch and on merge (operator rules 2026-09-13, 2026-09-27). Anything else (backlog, tooling, docs, an unplanned small fix) says `Jira: none — <why>` in the PR body; promotions, merge-downs, reverts and bot PRs need nothing (operator 2026-12-01). |
 | Promoting a rung or shipping a hotfix | `promoting-a-release` | Trial merge, tests, migrations on a database fork, build and env names, all rehearsed before the real merge, so nothing on the upper rung is lost. |
 
 ### Routing by situation — the default workflow (operator rule 2026-09-27)
