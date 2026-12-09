@@ -29,8 +29,9 @@ Your repo may add specifics in its own `docs/agents/` pages — read both.
 
 - [coordinator-playbook.md](coordinator-playbook.md) — roles, the PR gate, the
   integration slot, standing rules, evidence standards.
-- [lane-brief-template.md](lane-brief-template.md) — the contract between a
-  coordinator and a lane, with sentinel lines.
+- [`writing-lane-briefs/brief-template.md`](../../writing-lane-briefs/brief-template.md) — the
+  contract between a coordinator and a lane, with sentinel lines. (`lane-brief-template.md` here is
+  kept only for its worked example.)
 - [herdr-runbook.md](herdr-runbook.md) — spawn/boot/send/watch mechanics for lane
   panes.
 

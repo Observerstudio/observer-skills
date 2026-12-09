@@ -8,8 +8,9 @@ concrete shape, look for the **Example from a production app** blocks.
 ## Roles
 
 - **One Claude session per work track = the coordinator** (one herdr tab per track).
-  The coordinator diagnoses, writes briefs, gates, merges, talks to the human. It does
-  **NOT** write feature code — even urgent fixes go to a lane.
+  The coordinator diagnoses, writes briefs, gates, merges, talks to the human. Feature
+  code goes to lanes so the coordinator's context stays free for judgment; a small or urgent fix
+  the coordinator can make faster than briefing it is the coordinator's to make, through the same gate.
 - **Lanes are OpenCode panes INSIDE the coordinator's own tab**, spawned by it.
 - Coordinators of other tracks are **peers**: message them for direction, never
   dispatch them, never touch another tab's panes.

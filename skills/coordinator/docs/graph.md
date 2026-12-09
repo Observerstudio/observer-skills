@@ -50,11 +50,11 @@ node does work a single loop could not, and the whole thing fits in one breath".
 | PLAN | coordinator | Splits fixes from refactors, orders them, scopes each to one PR. | `plan` |
 | ISSUE | human (or coordinator on the human's word) | One issue per need, need not mechanism. | `issues[]` |
 | DECIDE | human | The consequential call, closed once, in writing. | `decision` |
-| BRIEF | coordinator | One page per lane per `docs/lane-brief-template.md`, standards cited by number. | `briefs[]` |
+| BRIEF | coordinator | One brief per lane, written with the `writing-lane-briefs` skill (`../../writing-lane-briefs/brief-template.md`), standards cited by number. | `briefs[]` |
 | LANE | lane | One brief in, one change out, one sentinel line. Never delegates. | `changes[]` (via sentinel) |
 | WATCH & CORRECT | coordinator | Reads the pane; answers the BLOCKED options; nudges a stalled lane. | `corrections[]` |
 | COLD REVIEW | coordinator | Read-only verifier at the exact SHA: `pr-review` gate mode (general + repo checks, standards), own slot run, mutation check on money paths. | `verdicts[]` |
-| MERGE | coordinator | Squash into the repo's default integration branch. Never further. | `merged[]` |
+| MERGE | coordinator | Merge commit (`gh pr merge --merge --match-head-commit <gated sha>`) into the repo's default integration branch. Never further. | `merged[]` |
 | PROMOTE | human | Each rung of the branch ladder; production-side checks. | `promoted[]` |
 | LESSON | coordinator + human | What bit, as a `lessons[]` state-file entry, a memory entry, a dated note, and — if it is a rule — AGENTS.md / the standards. | `lessons[]` |
 | CHECKPOINT | system | The persisted state file + memory. The next START reads it first. | — |
@@ -76,9 +76,9 @@ human, never an improvised route.
 
 | Line | Edge |
 |---|---|
-| `LANE-DONE — <branch> <sha> …` **and** `git log <base>..<branch>` shows that sha | → COLD REVIEW |
-| `LANE-DONE` but no commit past base | treat as stalled → WATCH & CORRECT ("no commit; finish or print LANE-BLOCKED") |
-| `LANE-BLOCKED — <what + options>` | → WATCH & CORRECT: pick an option or take it to the human; answer goes back to the SAME lane |
+| `LANE-DONE-<issue> — <branch> <base-sha> (uncommitted) …` **and** the worktree has changes against `<base-sha>` | coordinator commits them to `<branch>` → COLD REVIEW at that SHA |
+| `LANE-DONE-<issue>` but the worktree has no changes | treat as stalled → WATCH & CORRECT ("no changes in the worktree; finish or print LANE-BLOCKED") |
+| `LANE-BLOCKED-<issue> — <what + options>` | → WATCH & CORRECT: pick an option or take it to the human; answer goes back to the SAME lane |
 | `LANE-NEEDS-INTEGRATION-SLOT` | → coordinator takes the slot itself (never a lane) → result feeds COLD REVIEW |
 | settled, no sentinel | nudge once ("continue"); a second silence → WATCH & CORRECT |
 | anything else | not a sentinel; do not act on it |

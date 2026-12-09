@@ -18,12 +18,12 @@ section) then the technical brief. Never head the plain part "In plain English".
 back the PR body too, written with `pr` — the coordinator corrects it, never
 writes it from scratch.
 
-## Before writing (the coordinator's half — never skip)
+## Before writing (the coordinator's half)
 
-1. `mem-search` the topic; `git log --grep=<issue>` and open PRs — done / in-flight / decided all look like "todo".
+1. Check whether the work already exists: `git log --grep=<issue>` and open PRs, plus `mem-search` when the topic may have history — done / in-flight / decided all look like "todo".
 2. Read the sibling code you will name: the writer, its callers, its nearest test. A type says the shape, never the value.
 3. Record `git rev-parse --short origin/<base>`; the brief stamps it.
-4. Decide every reserved question yourself or with the operator. A brief with an open question is a LANE-BLOCKED waiting to happen. **Any rule that changes money or holdings** is ALWAYS the operator's: ask before writing the brief, never "flag it" inside it. A new Arabic label no longer blocks (operator 2026-11-24): reuse `messages/ar.json` wording where it exists, otherwise pick one, list it in the PR body under "New Arabic labels", and the operator checks them at the end. Every brief also names its pstack skills (`~/.agents/skills/pstack-<name>`) per the coordinator's "pstack in the loop" table.
+4. Decide every reserved question yourself or with the operator. A brief with an open question is a LANE-BLOCKED waiting to happen. **Any rule that changes money or holdings** is ALWAYS the operator's: ask before writing the brief, never "flag it" inside it. A new Arabic label does not block (operator 2026-11-24): reuse `messages/ar.json` wording where it exists, otherwise pick one, list it in the PR body under "New Arabic labels", and the operator checks them at the end. Every brief also names its pstack skills (`~/.agents/skills/pstack-<name>`) per the coordinator's "pstack in the loop" table.
 5. **Architecture pass, written down** (Ahmed 2026-09-17: never jump from decision to execution). Using `codebase-design` vocabulary: which module owns the fact; where the seam goes; what is reused vs new; the one derivation for every money/holdings fact; how the next visible case fits without a new branch. Draw the flow as a mermaid graph when more than two modules talk (`show-me`). This section goes into the brief verbatim; a brief without it is not ready.
 6. Write the `.feature` first (`LANE-ACCEPT-<issue>.feature`): one Scenario per acceptance criterion, domain words only. General check 1 (spec match) of `pr-review` is scored against it.
 7. Every executor brief (build, fix, rework, DIAG, experiment) carries the line **"Another agent will review your work"** near the top, with "evidence for every claim; say not checked" (operator rule 2026-11-26). Constant, never optional.

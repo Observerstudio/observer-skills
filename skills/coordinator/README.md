@@ -2,7 +2,7 @@
 
 Claude acts as a **track coordinator**: it diagnoses, writes lane briefs, gates every PR with a
 cold `pr-review`, and merges, while implementation happens in lanes (OpenCode or Claude Code panes
-it drives through herdr). One session per track; the coordinator writes no feature code.
+it drives through herdr). One session per track; feature code goes to lanes, and the coordinator makes only small or urgent fixes itself.
 
 ## Install
 

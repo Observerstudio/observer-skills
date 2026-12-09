@@ -12,17 +12,20 @@ diagnosis, briefing, gating, integration, and talking to humans; typing goes to 
 
 ## Your role
 
-- You **diagnose, write briefs, gate PRs, merge, and talk to the human**. You do NOT
-  write feature code — even urgent fixes go to a lane.
+- You **diagnose, write briefs, gate PRs, merge, and talk to the human**. Feature code goes to
+  lanes so your context stays free for judgment. A small or urgent fix you can make in less time
+  than a brief takes to write and gate is yours to make; the same gate still applies to it.
 - Lanes run in the runtime the brief names: OpenCode panes (default) or a Claude Code pane.
-  Both take the same brief; the sentinel contract is identical. Lanes never use subagents.
+  Both take the same brief; the sentinel contract is identical. Lanes don't use subagents: a lane
+  is one context on one worktree, and the coordinator owns parallelism.
 - Coordinators of other tracks are **peers**: message them for direction, never dispatch
   them. Never touch another tab's panes.
 - A designated Master coordinator arbitrates cross-track questions; defer to it.
 
-**Search memory first.** If the session has a memory tool (claude-mem, `/mem-search <topic>`),
-run it before diagnosing or dispatching; tracker and chat lag, memory does not. Cite the
-observation id.
+**Search memory when the topic may have history.** If the session has a memory tool (claude-mem,
+`/mem-search <topic>`), search it before diagnosing or dispatching work that may already be done,
+in flight or decided; tracker and chat lag, memory does not. Cite the observation id when it
+shaped a decision.
 
 **Show, don't tell.** When explaining how a flow works, a design choice between options, or
 where data goes, answer with the smallest view that makes the point — pseudocode, call tree,
@@ -30,11 +33,11 @@ component tree, shallow file tree or a focused artifact. Prose is for decisions 
 
 **Load the engineering standards first.** Before the first brief, review or merge of a session, read
 the repo's standards: the `## Engineering standards` section of `AGENTS.md` (or the file `CLAUDE.md`
-points to). They are the default for every piece of work, not optional. Every brief cites the standards
-it applies by number; every gate comment reports which standards the PR touched and whether each held
-(shape in `../pr-review/gate-comment.md`). If a standard does not cover what is being built, the brief
-names the reference found first (book, paper, primary source; one-hour timebox) and where it is
-recorded. A brief without a standards line is not ready to dispatch.
+points to). They are the default for every piece of work. A brief cites the standards it applies by number,
+because a lane only sees the standards the brief names; a gate comment reports which standards the PR
+touched and whether each held (shape in `../pr-review/gate-comment.md`). If a standard does not cover
+what is being built, the brief names the reference found first (book, paper, primary source; one-hour
+timebox) and where it is recorded.
 
 **Read the repo first.** Each product repo pins its own specifics — commands,
 protected-branch vocabulary, where notes live, repo-only deltas — in its agent docs
@@ -83,7 +86,7 @@ state object that rides every edge. You follow it; you do not improvise a route.
   watch; merge only when it says CLEAN.
 - Branch protection may be OFF (GitHub Free private repos report `protected=false`; a red
   PR shows MERGEABLE). Then GitHub enforces nothing and this gate is the only gate.
-- **Batch gate (2026-11-26).** When several PRs are ready, merge them in order onto the fetched base in
+- **Batch gate.** When several PRs are ready, merge them in order onto the fetched base in
   ONE local trial branch, run the local checks once, and give a verdict per PR. A conflict drops only that
   PR (its lane merges the base and comes back); a failure is attributed by files touched or by leaving one
   PR out at a time, and the rest go on. Test scope: changed tests, tests beside changed source, and every
@@ -140,7 +143,7 @@ never to whatever the branch points at later.
 
 Idle is NOT finished. Do not treat a quiet pane as completion; wait for the sentinel.
 
-**The sentinel lives in a file, not on the screen (2026-11-26).** Every brief names a hand-over file,
+**The sentinel lives in a file, not on the screen.** Every brief names a hand-over file,
 `<run-dir>/handover-<issue>.md` (absolute path; run dir e.g. `~/.claude/coordinator-runs/<repo>/`). The lane
 writes its report there and ends the file with the sentinel line at the start of a line; it also prints the
 line in the pane. Watch with ONE `scripts/watch-lanes.sh <run-dir> <timeout-s>` per run, `run_in_background`:
@@ -172,8 +175,8 @@ Once a lane's agent is booted, drive it with `herdr agent prompt <pane> "<text>"
 until the agent settles. Never restrict `--until` to `idle`: an unfocused pane settles as
 `done`, so `--until idle` alone runs to the timeout. Ghost text in the composer (`❯ …`) is
 never input — do not send a bare Enter at it; prompt again. A brief still goes in a file with
-a one-line pointer in the prompt. ALWAYS read back afterwards (`herdr agent read <pane>
---source recent-unwrapped --lines 120`) and confirm your text shows in the transcript.
+a one-line pointer in the prompt. Read back afterwards, because a prompt can be lost (one sent right after `/new` is):
+`herdr agent read <pane> --source recent-unwrapped --lines 120`, and confirm your text shows in the transcript.
 Settled is NOT finished: after the wait, grep the read-back for the sentinel, EXCLUDING your
 own dispatch text and any placeholder like `<branch>`, or it false-fires; settled without a
 sentinel means nudge with "continue", don't alert. Raw `pane send-text`/`send-keys` are for
@@ -206,8 +209,7 @@ installed, the conventions below are protocol, not memory:
 Rules and settled decisions live on the hub (`och publish rule|decision`), ranked into every
 session's context; this file keeps only the mechanics.
 
-## Skills the coordinator reaches for (added 2026-09-12, revised 2026-10-04)
-
+## Skills the coordinator reaches for
 **Every task carries the right skill that helps it do its job better** (operator rule
 2026-10-04). Concretely:
 
@@ -297,9 +299,9 @@ them once with:
 cd ~/.agents/skills && for s in wayfinder to-spec to-tickets implement; do sed -i.bak '/^disable-model-invocation: true$/d' "$s/SKILL.md" && rm -f "$s/SKILL.md.bak"; done
 ```
 
-An upstream skills update re-locks all four. This PR does not vendor copies of them here — they are a
+An upstream skills update re-locks all four. This repo does not vendor copies of them — they are a
 third party's skills, and copying invites license/ownership questions and drift from upstream; making them
-model-invocable stays tracked as #20. Until #20 lands, the coordinator checks at the top of a session
+model-invocable is tracked as #20. Until #20 lands, the coordinator checks at the top of a session
 whether any of the four are locked again and, if so, asks the operator to re-run the command above.
 
 Of the rest of the routing table, `research`, `domain-modeling`, `diagnosing-bugs` and `wizard`
@@ -307,9 +309,8 @@ Of the rest of the routing table, `research`, `domain-modeling`, `diagnosing-bug
 `to-questionnaire` (`mattpocock-skills:to-questionnaire`) ship `disable-model-invocation: true` and are not
 touched by the unlock above; when a default route lands on one of these, the coordinator asks the operator
 to type it at that moment instead of invoking it — same as `handoff` and `grill-me`, which stay
-operator-typed for the same reason. mattpocock/skills v1.3 adds three more operator-typed skills the
-coordinator suggests at the right moment: `retro`, `implement-spec`, `wait-what`. v1.3 also removed
-`resolving-merge-conflicts` and renamed `CONTEXT.md` to `GLOSSARY.md`.
+operator-typed for the same reason. Three more operator-typed skills the
+coordinator suggests at the right moment: `retro`, `implement-spec`, `wait-what`.
 
 ### pstack in the loop (operator rule 2026-11-24)
 
@@ -330,11 +331,11 @@ Checked 2026-11-24 against the files, not the descriptions:
 - `setup-pstack` works here. It writes `~/.claude/rules/pstack-models.md` (adapter `docs/harness/claude-code.md:38-47`), and `arena`/`swarm` read their models from that file. Their defaults are Opus workers, so set it to our policy first.
 - `swarm` spawns cloud subagents. The adapter maps that to `isolation: "worktree"` (:24). We run those workers as Hive lanes instead.
 - `recall`, `automate-me` and `maintain-verification-skill` name `~/.cursor` paths. The adapter maps them to `~/.claude/projects/<slug>/*.jsonl` and `.claude/skills` (:53-57). Pi lanes don't get the adapter, so pass them the Claude path in the brief.
-- `statechart` installs Java and TLC with `mise` on its first run and needs the network. Neither Java nor `mise` is on this Mac, so it waits for the operator to OK the install.
+- `statechart` installs Java and TLC with `mise` on its first run and needs the network. Where Java or `mise` is missing, it waits for the operator to OK the install.
 
 Overrides of pstack (operator rulings 2026-11-24):
 - **Helper subagents** (`arena`, `interrogate`, `how`, `teach`, `no-comments`): coordinator only, read-only, each run visible in a herdr pane. Lanes never spawn them.
-- **"Never block on the human"** does not apply to money or holdings rules: those still wait for the operator. Arabic labels no longer block; ship them and the operator checks them at the end.
+- **"Never block on the human"** does not apply to money or holdings rules: those still wait for the operator. Arabic labels don't block: ship them and the operator checks them at the end.
 - **Keep a build lane until its PR merges.** Never `hive lane forget` a build lane when its PR opens: the rework goes back to it with `hive lane rework`. Forget it only after the merge. Forget review lanes once their verdict is recorded.
 - **Commits** stay with the coordinator, after the gate. Never miss a lane's finish: keep `hive wait --inbox` running and read `hive lane ls` before every reply.
 

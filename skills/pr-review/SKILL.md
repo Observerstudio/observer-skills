@@ -8,13 +8,13 @@ description: "Use before opening a PR (author mode: self-review so cheap misses 
 Two modes, one set of checks. Read the repo's `docs/agents/review-standards.md` first in both. A
 missing file is stated out loud ("no review-standards file; general checks only") and the run
 continues on [`pr-review/general-checks.md`](general-checks.md). A repo adopts the skill by copying
-[`templates/review-standards.md`](../templates/review-standards.md).
+[`review-standards-template.md`](review-standards-template.md).
 
 Invoke the named skills; never copy their steps here.
 
 ## author
 
-Run before the PR opens. Done when the PR body carries the self-review, stamped with the head SHA, and CI is green.
+Run before the PR opens when the change is non-trivial (new guards, money or data paths, several files); it catches cheap misses before the gate does. For a wording change or a one-line fix, CI and the gate are enough, so skip it and say so in the PR body. When run, done when the PR body carries the self-review, stamped with the head SHA, and CI is green.
 
 1. Read the repo file (or state it is missing).
 2. Run `code-review` (Standards + Spec).
@@ -39,4 +39,4 @@ Done when the gate comment is posted with a verdict of MERGE or CHANGES and an A
    - No finding open: MERGE. The coordinator executes it only once every gating check is green; never on pending checks.
 6. Post the comment in the shape of [`gate-comment.md`](gate-comment.md).
 
-Reviewer count and the second-reader rule: [`docs/coordinator-playbook.md`](../docs/coordinator-playbook.md) "The gate". Extras (`security-review`, `database-review`, the `pr-review-toolkit` agents) run only when the repo file names that kind of change; a FAIL from one is a finding.
+Reviewer count and the second-reader rule: [`coordinator/SKILL.md` § The gate](../coordinator/SKILL.md#the-gate--every-pr-no-exceptions). Extras (`security-review`, `database-review`, the `pr-review-toolkit` agents) run only when the repo file names that kind of change; a FAIL from one is a finding.
