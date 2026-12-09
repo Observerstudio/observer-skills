@@ -12,7 +12,7 @@ Rules are written for PostgreSQL 16+. On another engine keep the principles (con
 isolation, no long locks, prove it) and check that engine's own DDL and locking rules: MySQL, for example, has no
 transactional DDL.
 
-**Runs on Opus (`claude-opus-5-5`), never a cheaper model or a pi/flash lane.** The `model: opus` frontmatter
+**Runs on the current Opus model, never a cheaper model or a pi/flash lane.** The `model: opus` frontmatter
 switches Claude Code to it, but Claude Code skips that switch silently under an org model allowlist or in auto mode,
 and other harnesses ignore it. So the report's first line names the model that ran it; a run on any other model is
 not a review and counts for nothing at a gate.

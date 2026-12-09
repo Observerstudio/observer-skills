@@ -12,7 +12,7 @@ herdr pane split <my-pane> --direction down --cwd <repo> --no-focus
 ```
 
 - The new pane lands in the **TARGET's** tab — always split from your own pane.
-- **ALWAYS** rename immediately, in the next command:
+- Rename it in the next command, so later commands can resolve it by label:
 
   ```bash
   herdr pane rename <id> "<label>"
@@ -62,7 +62,7 @@ herdr agent read <id> --source recent-unwrapped --lines 120
 - A brief still goes in a file; the prompt carries a one-line pointer.
 - Composer text (`❯ …`) can be ghost text, not input. Never send a bare Enter at it — a
   ghost line does not submit. Prompt again instead.
-- ALWAYS read back and confirm the transcript shows your text.
+- Read back and confirm the transcript shows your text; a prompt can be lost.
 
 For a pane with no agent yet (booting, or a shell/hub pane), `pane send-text` then
 `pane send-keys enter` as separate calls, then read back.
